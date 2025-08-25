@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    input[type="text"] {
+      width: 70%;
+      padding: 10px;
+      margin-right: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .actions button {
+      margin-left: 5px;
+      background: #007BFF;
+    }
+    .actions button.delete {
+      background: #E53935;
+    }
+    .timestamp {
+      font-size: 0.8rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>My To-Do App</h1>
+    <div>
+      <input type="text" id="taskInput" placeholder="Add a new task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <h2>Pending Tasks</h2>
+    <ul id="pendingList"></ul>
+
+    <h2>Completed Tasks</h2>
+    <ul id="completedList"></ul>
+  </div>
+
+  <script>
+    function addTask() {
+      const taskInput = document.getElementById('taskInput');
+      const taskText = taskInput.value.trim();
+      if (taskText === '') return;
+
+      const timestamp = new Date().toLocaleString();
+      const li = createTaskElement(taskText, timestamp, false);
+      document.getElementById('pendingList').appendChild(li);
+
+      taskInput.value = '';
+    }
+
+    function createTaskElement(text, timestamp, completed) {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>${text}<div class="timestamp">Added: ${timestamp}</div></span>
+        <div class="actions">
+          <button onclick="editTask(this)">Edit</button>
+          <button class="delete" onclick="deleteTask(this)">Delete</button>
+          ${completed ? '' : '<button onclick="completeTask(this)">Complete</button>'}
+        </div>
+      `;
+      return li;
+    }
+
+    function completeTask(button) {
+      const li = button.parentElement.parentElement;
+      li.querySelector('.actions').removeChild(button);
+      const timestamp = new Date().toLocaleString();
+      li.querySelector('.timestamp').innerText = `Completed: ${timestamp}`;
+      document.getElementById('completedList').appendChild(li);
+    }
+
+    function deleteTask(button) {
+      const li = button.parentElement.parentElement;
+      li.remove();
+    }
+
+    function editTask(button) {
+      const li = button.parentElement.parentElement;
+      const span = li.querySelector('span');
+      const oldText = span.childNodes[0].nodeValue.trim();
+      const newText = prompt('Edit task:', oldText);
+      if (newText) {
+        span.childNodes[0].nodeValue = newText + ' ';
+      }
+    }
+  </script>
+</body>
+</html>
